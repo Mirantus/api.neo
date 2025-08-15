@@ -1,0 +1,54 @@
+services:
+    traefik:
+        image: "traefik:2.5.6"
+        command:
+        - "--api.insecure=true"
+        - "--providers.docker=true"
+        - "--providers.docker.exposedbydefault=false"
+        - "--entrypoints.web.address=:80"
+        ports:
+        - "80:80"
+        volumes:
+        - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    mysql:
+        depends_on:
+            - "traefik"
+        image: "mysql:5.7"
+        volumes:
+            - "./mysql_seed.sql:/docker-entrypoint-initdb.d/mysql_seed.sql"
+        environment:
+            MYSQL_ROOT_PASSWORD: "rootPASS"
+            MYSQL_DATABASE: "neo"
+            # MYSQL_USER: "dbuser"
+            # MYSQL_PASSWORD: "dbpass" 
+        labels:
+        - "traefik.enable=false"      
+    backend:
+        depends_on:
+            - "traefik"
+            - "mysql"
+        build:
+            context: .
+            dockerfile: Dockerfile
+        develop:
+            watch:
+                - action: sync
+                  path: .
+                  target: /var/www
+        labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.backend.rule=Host(`api.neo.local`)"
+        - "traefik.http.routers.backend.entrypoints=web"
+    frontend:
+        depends_on:
+            - "traefik"
+        build:
+            context: ../neo.local/
+            dockerfile: Dockerfile.prod
+        labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.frontend.rule=Host(`neo.local`)"
+        - "traefik.http.routers.frontend.entrypoints=web"
+networks:
+   default: 
+        name: "traefikNetwork"

@@ -1,0 +1,6 @@
+{
+    "require": {
+        "ext-json": "*",
+        "itvisionsy/simple-orm": "^1.0"
+    }
+}

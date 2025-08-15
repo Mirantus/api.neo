@@ -1,0 +1,25 @@
+#SetEnvIf authorization .+ HTTP_AUTHORIZATION=$0
+#
+
+<IfModule mod_headers.c>
+Header set Access-Control-Allow-Origin "*"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+	RewriteEngine on
+	RewriteBase /
+
+    RewriteRule ^items/add/*$ items/add.php
+    RewriteRule ^items/delete/*$ items/delete.php
+    RewriteRule ^items/edit/*$ items/edit.php
+    RewriteRule ^items/item/*$ items/item.php
+
+    RewriteRule ^auth/*$ user/auth.php
+    RewriteRule ^change_password/*$ user/change_password.php
+    RewriteRule ^password_recovery/*$ user/password_recovery.php
+    RewriteRule ^login/*$ user/login.php
+    RewriteRule ^logout/*$ user/logout.php
+    RewriteRule ^profile/*$ user/profile.php
+    RewriteRule ^register/*$ user/register.php
+    RewriteRule ^user/edit/*$ user/edit.php
+</IfModule>
